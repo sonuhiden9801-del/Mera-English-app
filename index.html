@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mera English App — 30-Day Spoken English Course</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #ecfdf5 100%);
+      min-height: 100vh;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .card-hover {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card-hover:active {
+      transform: scale(0.98);
+    }
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (min-width: 640px) {
+      .toast {
+        bottom: 24px;
+      }
+    }
+  </style>
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+</head>
+<body class="text-slate-800 antialiased pb-24 sm:pb-10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+          E
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Mera English App</h1>
+          <p class="text-xs text-slate-500 truncate">30-Day Spoken English Course · Sunny</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl" aria-label="Main navigation">
+        <button data-tab="lessons" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600">Lessons</button>
+        <button data-tab="words" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600">Words</button>
+        <button data-tab="quiz" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600">Quiz</button>
+        <button data-tab="phrases" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600">Phrases</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Progress Banner -->
+    <section class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-indigo-100 text-xs font-medium uppercase tracking-wider">30-Day Course Progress</p>
+          <h2 id="bannerTitle" class="text-xl font-bold mt-0.5">Namaste, Sunny!</h2>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 text-center">
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-2.5 sm:px-3 py-2 min-w-[68px]">
+            <div id="completedDaysCount" class="text-base sm:text-lg font-bold leading-none">0/30</div>
+            <div class="text-[11px] text-indigo-100 mt-1">Days</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-2.5 sm:px-3 py-2 min-w-[72px]">
+            <div id="learnedCount" class="text-base sm:text-lg font-bold leading-none">0/150</div>
+            <div class="text-[11px] text-indigo-100 mt-1">Words</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl px-2.5 sm:px-3 py-2 min-w-[64px]">
+            <div id="bestScore" class="text-base sm:text-lg font-bold leading-none">0%</div>
+            <div class="text-[11px] text-indigo-100 mt-1">Best Quiz</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="flex justify-between text-xs text-indigo-100 mb-1.5">
+          <span>Course Progress (150 words · 30 days)</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: LESSONS -->
+    <section id="view-lessons" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-slate-900">30-Day Lessons</h3>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-week-filter="1" class="week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Week 1</button>
+          <button data-week-filter="2" class="week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 2</button>
+          <button data-week-filter="3" class="week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 3</button>
+          <button data-week-filter="4" class="week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 4</button>
+          <button data-week-filter="all" class="week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">All 30</button>
+        </div>
+      </div>
+      <p id="weekDesc" class="text-xs text-slate-600 bg-white/80 rounded-xl px-3.5 py-2 border border-slate-200/70"></p>
+      <div id="lessonList" class="grid gap-3"></div>
+    </section>
+
+    <!-- TAB: WORDS (FLASHCARDS) -->
+    <section id="view-words" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-slate-900">Shabd Practice (150 Flashcards)</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="daySelect" aria-label="Select Day" class="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="all">All 30 Days (150 Words)</option>
+          </select>
+          <button id="toggleUnlearnedBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+            Only Unlearned
+          </button>
+        </div>
+      </div>
+      <div id="wordStats" class="text-xs text-slate-500"></div>
+      <div id="wordGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB: QUIZ -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-slate-900">Practice Quiz</h3>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-quiz-scope="all" class="qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All Weeks</button>
+          <button data-quiz-scope="1" class="qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 1</button>
+          <button data-quiz-scope="2" class="qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 2</button>
+          <button data-quiz-scope="3" class="qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 3</button>
+          <button data-quiz-scope="4" class="qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 4</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span id="quizCounter" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Sawal 1 / 6</span>
+          <span id="quizScoreBadge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Score: 0</span>
+        </div>
+
+        <div id="quizBody">
+          <p id="quizPrompt" class="text-lg font-bold text-slate-900 mb-1"></p>
+          <p id="quizHint" class="text-sm text-slate-500 mb-4"></p>
+          <div id="quizOptions" class="grid gap-2.5"></div>
+          <div id="quizFeedback" class="hidden mt-4 p-3.5 rounded-xl text-sm"></div>
+          <div class="mt-4 flex justify-end">
+            <button id="nextQuestionBtn" class="hidden px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+              Agla Sawal &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="quizComplete" class="hidden text-center py-6 space-y-3">
+          <div id="quizMedal" class="text-5xl">🎉</div>
+          <h3 id="quizFinalTitle" class="text-xl font-bold text-slate-900">Zabardast, Sunny!</h3>
+          <p id="quizFinalMsg" class="text-sm text-slate-600"></p>
+          <div class="pt-2 flex flex-wrap justify-center gap-2">
+            <button id="restartQuizBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">
+              Dobara Khelein
+            </button>
+            <button id="backToLessonsBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">
+              Lessons Dekhein
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: PHRASES -->
+    <section id="view-phrases" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-slate-900">30 Daily Phrases</h3>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-pweek-filter="all" class="pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All 30</button>
+          <button data-pweek-filter="1" class="pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 1</button>
+          <button data-pweek-filter="2" class="pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 2</button>
+          <button data-pweek-filter="3" class="pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 3</button>
+          <button data-pweek-filter="4" class="pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200">Week 4</button>
+        </div>
+      </div>
+      <div id="phraseList" class="grid sm:grid-cols-2 gap-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex justify-around" aria-label="Mobile navigation">
+    <button data-tab="lessons" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-xs font-medium text-slate-600">
+      <span class="text-lg leading-none">📘</span>
+      <span>Lessons</span>
+    </button>
+    <button data-tab="words" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-xs font-medium text-slate-600">
+      <span class="text-lg leading-none">🗂️</span>
+      <span>Words</span>
+    </button>
+    <button data-tab="quiz" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-xs font-medium text-slate-600">
+      <span class="text-lg leading-none">🎯</span>
+      <span>Quiz</span>
+    </button>
+    <button data-tab="phrases" class="tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-xs font-medium text-slate-600">
+      <span class="text-lg leading-none">💬</span>
+      <span>Phrases</span>
+    </button>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="toast bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const WEEK_INFO = {
+      "1": "Week 1 (Days 1–7): Basic Greetings, Introductions, Family & Time — shuruat majboot karein.",
+      "2": "Week 2 (Days 8–14): Rozmarra Ki Zindagi — Khana, Shopping, Directions, Ghar & Mausam.",
+      "3": "Week 3 (Days 15–21): Asli Grammar & Tenses — Present, Past, Future, Can/Should & Sawal.",
+      "4": "Week 4 (Days 22–30): Real-Life Conversations — Phone, Doctor, Office, Bank, Plans & Fluency!"
+    };
+
+    const COURSE = [
+      // WEEK 1 (Days 1–7)
+      {
+        day: 1, week: 1, title: "Basic Greetings", subtitle: "Hello, Please, Thank you & am/is/are",
+        grammarTitle: "Grammar: am / is / are",
+        grammarText: "I ke saath 'am', He/She ke saath 'is', aur You ke saath 'are' lagta hai.",
+        examples: [
+          { en: "I am fine.", hi: "Main theek hoon." },
+          { en: "You are welcome.", hi: "Aapka swagat hai." }
+        ],
+        words: [
+          { en: "Hello", pron: "he-lo", hi: "Namaste / Hi", ex: "Hello! How are you?" },
+          { en: "Please", pron: "pleez", hi: "Kripya", ex: "Help me, please." },
+          { en: "Thank you", pron: "thank yoo", hi: "Shukriya", ex: "Thank you so much!" },
+          { en: "Sorry", pron: "so-ree", hi: "Maaf kijiye", ex: "I am sorry." },
+          { en: "Excuse me", pron: "ex-kyooz mee", hi: "Suniye / Maaf kijiye", ex: "Excuse me, sir." }
+        ],
+        phrase: { en: "How are you?", pron: "hau aar yoo?", hi: "Aap kaise hain?", tip: "Milte waqt sabse pehle poochhein." }
+      },
+      {
+        day: 2, week: 1, title: "Naam & Dost", subtitle: "Good morning, Name, Friend & My/Your",
+        grammarTitle: "Grammar: My / Your",
+        grammarText: "Mera/meri ke liye 'My' aur aapka/tumhara ke liye 'Your' use karein.",
+        examples: [
+          { en: "My name is Sunny.", hi: "Mera naam Sunny hai." },
+          { en: "What is your name?", hi: "Aapka naam kya hai?" }
+        ],
+        words: [
+          { en: "Good morning", pron: "gud mor-ning", hi: "Subah ka namaste", ex: "Good morning, Sunny!" },
+          { en: "Good night", pron: "gud nait", hi: "Shubh ratri", ex: "Good night, see you tomorrow." },
+          { en: "Name", pron: "neym", hi: "Naam", ex: "My name is Sunny." },
+          { en: "Friend", pron: "frend", hi: "Dost", ex: "You are my friend." },
+          { en: "Help", pron: "help", hi: "Madad", ex: "Please help me." }
+        ],
+        phrase: { en: "What is your name?", pron: "wot iz yor neym?", hi: "Aapka naam kya hai?", tip: "Naye insaan se pehchan karne ke liye." }
+      },
+      {
+        day: 3, week: 1, title: "Roz Ki Zaroorat", subtitle: "Water, Food, Time & I want",
+        grammarTitle: "Grammar: I want ... (Mujhe chahiye)",
+        grammarText: "Kuch maangne ke liye 'I want ... please.' bolna aasaan aur polite hai.",
+        examples: [
+          { en: "I want water, please.", hi: "Mujhe paani chahiye, kripya." },
+          { en: "Please come here.", hi: "Kripya yahan aaiye." }
+        ],
+        words: [
+          { en: "Water", pron: "wo-ter", hi: "Paani", ex: "I want water, please." },
+          { en: "Food", pron: "food", hi: "Khana", ex: "The food is good." },
+          { en: "Time", pron: "taim", hi: "Samay / Waqt", ex: "What is the time?" },
+          { en: "Come", pron: "kam", hi: "Aana", ex: "Please come in." },
+          { en: "Go", pron: "go", hi: "Jaana", ex: "I want to go home." }
+        ],
+        phrase: { en: "I want water, please.", pron: "aai wont wo-ter, pleez", hi: "Mujhe paani chahiye, kripya.", tip: "Polite tareeke se paani maangne ke liye." }
+      },
+      {
+        day: 4, week: 1, title: "Numbers & Price", subtitle: "Money, Buy, Price & How much",
+        grammarTitle: "Grammar: This / That",
+        grammarText: "Paas ki cheez ke liye 'This is', door ki cheez ke liye 'That is' lagayein.",
+        examples: [
+          { en: "This is fifty rupees.", hi: "Yeh pachaas rupaye ka hai." },
+          { en: "That is too expensive.", hi: "Woh bahut mehnga hai." }
+        ],
+        words: [
+          { en: "Money", pron: "ma-nee", hi: "Paisa", ex: "I need some money." },
+          { en: "Price", pron: "prais", hi: "Daam / Keemat", ex: "What is the price?" },
+          { en: "Buy", pron: "bai", hi: "Khareedna", ex: "I want to buy this." },
+          { en: "Cheap", pron: "cheep", hi: "Sasta", ex: "This shirt is cheap." },
+          { en: "Expensive", pron: "ex-pen-siv", hi: "Mehnga", ex: "This phone is expensive." }
+        ],
+        phrase: { en: "How much is this?", pron: "hau mach iz dis?", hi: "Yeh kitne ka hai?", tip: "Kisi bhi dukaan par daam poochhne ke liye." }
+      },
+      {
+        day: 5, week: 1, title: "Family (Parivaar)", subtitle: "Mother, Father, Brother, Sister & His/Her",
+        grammarTitle: "Grammar: His / Her",
+        grammarText: "Ladke ke liye 'His' (uska) aur ladki ke liye 'Her' (uski) use karein.",
+        examples: [
+          { en: "This is my brother.", hi: "Yeh mera bhai hai." },
+          { en: "Her name is Priya.", hi: "Uska naam Priya hai." }
+        ],
+        words: [
+          { en: "Mother", pron: "ma-dher", hi: "Maa", ex: "My mother is kind." },
+          { en: "Father", pron: "faa-dher", hi: "Pita", ex: "My father is at work." },
+          { en: "Brother", pron: "bra-dher", hi: "Bhai", ex: "He is my brother." },
+          { en: "Sister", pron: "sis-ter", hi: "Behen", ex: "She is my sister." },
+          { en: "Family", pron: "fae-mi-lee", hi: "Parivaar", ex: "I love my family." }
+        ],
+        phrase: { en: "Nice to meet your family.", pron: "nais too meet yor fae-mi-lee", hi: "Aapke parivaar se milkar achha laga.", tip: "Kisi ke ghar ya doston se milne par." }
+      },
+      {
+        day: 6, week: 1, title: "Din & Samay", subtitle: "Today, Tomorrow, Yesterday & Morning/Evening",
+        grammarTitle: "Grammar: On / At with Time",
+        grammarText: "Din ke saath 'on' (on Monday) aur clock time ke saath 'at' (at 8 o'clock) lagta hai.",
+        examples: [
+          { en: "See you tomorrow.", hi: "Kal milte hain." },
+          { en: "I wake up at 7 o'clock.", hi: "Main 7 baje uthta hoon." }
+        ],
+        words: [
+          { en: "Today", pron: "tu-dey", hi: "Aaj", ex: "Today is Monday." },
+          { en: "Tomorrow", pron: "tu-mo-ro", hi: "Kal (aane wala)", ex: "I will go tomorrow." },
+          { en: "Yesterday", pron: "yes-ter-dey", hi: "Kal (beeta hua)", ex: "I saw him yesterday." },
+          { en: "Morning", pron: "mor-ning", hi: "Subah", ex: "I walk in the morning." },
+          { en: "Evening", pron: "eev-ning", hi: "Shaam", ex: "Good evening, sir." }
+        ],
+        phrase: { en: "What time is it?", pron: "wot taim iz it?", hi: "Kitne baje hain?", tip: "Waqt poochhne ka sabse common sawal." }
+      },
+      {
+        day: 7, week: 1, title: "Week 1 Review", subtitle: "Revision, confidence & Polite Words",
+        grammarTitle: "Grammar: Let's (Chaliye)",
+        grammarText: "Kisi ke saath milkar kuch shuru karne ke liye 'Let's' bolein.",
+        examples: [
+          { en: "Let's practice English.", hi: "Chaliye English practice karein." },
+          { en: "No problem at all.", hi: "Koi dikkat nahi hai." }
+        ],
+        words: [
+          { en: "Welcome", pron: "wel-kam", hi: "Swagat", ex: "Welcome to my home." },
+          { en: "Understand", pron: "an-der-stand", hi: "Samajhna", ex: "I understand now." },
+          { en: "Repeat", pron: "ri-peet", hi: "Dohrana", ex: "Please repeat that." },
+          { en: "Slowly", pron: "slo-lee", hi: "Dheere se", ex: "Speak slowly, please." },
+          { en: "Ready", pron: "re-dee", hi: "Taiyaar", ex: "I am ready." }
+        ],
+        phrase: { en: "Could you speak slowly?", pron: "kud yoo speek slo-lee?", hi: "Kya aap dheere bol sakte hain?", tip: "Jab koi bahut tez English bole." }
+      },
+
+      // WEEK 2 (Days 8–14)
+      {
+        day: 8, week: 2, title: "Khana & Nashta", subtitle: "Breakfast, Lunch, Dinner & Delicious",
+        grammarTitle: "Grammar: I like / I don't like",
+        grammarText: "Pasand ke liye 'I like' aur na-pasand ke liye 'I don't like' lagayein.",
+        examples: [
+          { en: "I like tea.", hi: "Mujhe chai pasand hai." },
+          { en: "I don't like spicy food.", hi: "Mujhe teekha khana pasand nahi hai." }
+        ],
+        words: [
+          { en: "Breakfast", pron: "brek-fast", hi: "Nashta", ex: "I eat breakfast at 8." },
+          { en: "Lunch", pron: "lanch", hi: "Dopahar ka khana", ex: "Let's have lunch." },
+          { en: "Dinner", pron: "di-ner", hi: "Raat ka khana", ex: "Dinner is ready." },
+          { en: "Hungry", pron: "hang-ree", hi: "Bhookha", ex: "I am very hungry." },
+          { en: "Delicious", pron: "di-li-shas", hi: "Swadisht", ex: "This food is delicious." }
+        ],
+        phrase: { en: "I am hungry.", pron: "aai am hang-ree", hi: "Mujhe bhookh lagi hai.", tip: "Simple aur direct bolne ke liye." }
+      },
+      {
+        day: 9, week: 2, title: "Market & Shopping", subtitle: "Shop, Bag, Bill, Discount & Cash",
+        grammarTitle: "Grammar: Do you have ...?",
+        grammarText: "Dukaan par koi cheez hai ya nahi poochhne ke liye 'Do you have ...?' lagayein.",
+        examples: [
+          { en: "Do you have change?", hi: "Kya aapke paas chhute paise hain?" },
+          { en: "Please give me the bill.", hi: "Kripya mujhe bill dijiye." }
+        ],
+        words: [
+          { en: "Shop", pron: "shop", hi: "Dukaan", ex: "The shop is open." },
+          { en: "Bag", pron: "baeg", hi: "Thaila", ex: "Give me a bag, please." },
+          { en: "Bill", pron: "bil", hi: "Bill / Raseed", ex: "Check the bill." },
+          { en: "Discount", pron: "dis-kaunt", hi: "Chhoot", ex: "Is there any discount?" },
+          { en: "Cash", pron: "kaesh", hi: "Naqad paisa", ex: "I will pay in cash." }
+        ],
+        phrase: { en: "Do you have change?", pron: "doo yoo haev cheynj?", hi: "Kya aapke paas chhute paise hain?", tip: "Auto, bus ya dukaan mein bahut kaam aata hai." }
+      },
+      {
+        day: 10, week: 2, title: "Directions (Raasta)", subtitle: "Left, Right, Straight, Near & Far",
+        grammarTitle: "Grammar: Where is ...?",
+        grammarText: "Jagah poochhne ke liye 'Where is the ...?' sabse aasaan format hai.",
+        examples: [
+          { en: "Where is the station?", hi: "Station kahan hai?" },
+          { en: "Go straight and turn right.", hi: "Seedha jaiye aur daayein mud jaiye." }
+        ],
+        words: [
+          { en: "Left", pron: "left", hi: "Baayein", ex: "Turn left here." },
+          { en: "Right", pron: "rait", hi: "Daayein", ex: "It is on your right." },
+          { en: "Straight", pron: "streyt", hi: "Seedha", ex: "Go straight ahead." },
+          { en: "Near", pron: "neer", hi: "Paas / Nazdeek", ex: "The bank is near." },
+          { en: "Far", pron: "faar", hi: "Door", ex: "Is it far from here?" }
+        ],
+        phrase: { en: "Where is the bus stop?", pron: "weyr iz da bas stop?", hi: "Bus stop kahan hai?", tip: "Bus stop ki jagah hospital, bank, etc. laga sakte hain." }
+      },
+      {
+        day: 11, week: 2, title: "Ghar & Kamre", subtitle: "Home, Room, Door, Window & Clean",
+        grammarTitle: "Grammar: There is / There are",
+        grammarText: "Ek cheez ho toh 'There is', aur zyada cheezein hon toh 'There are' lagayein.",
+        examples: [
+          { en: "There is a fan in the room.", hi: "Kamre mein ek pankha hai." },
+          { en: "There are two chairs.", hi: "Wahan do kursiyan hain." }
+        ],
+        words: [
+          { en: "Home", pron: "hom", hi: "Ghar", ex: "I am going home." },
+          { en: "Room", pron: "room", hi: "Kamra", ex: "My room is clean." },
+          { en: "Door", pron: "dor", hi: "Darwaza", ex: "Close the door, please." },
+          { en: "Window", pron: "win-do", hi: "Khidki", ex: "Open the window." },
+          { en: "Clean", pron: "kleen", hi: "Saaf", ex: "Keep your house clean." }
+        ],
+        phrase: { en: "Please close the door.", pron: "pleez kloz da dor", hi: "Kripya darwaza band kijiye.", tip: "Kisi se chhoti si request karne ke liye." }
+      },
+      {
+        day: 12, week: 2, title: "Mausam (Weather)", subtitle: "Hot, Cold, Rain, Sunny & Wind",
+        grammarTitle: "Grammar: It is + Weather",
+        grammarText: "Mausam batane ke liye 'It is' se sentence shuru karte hain.",
+        examples: [
+          { en: "It is very hot today.", hi: "Aaj bahut garmi hai." },
+          { en: "It is raining outside.", hi: "Baahar baarish ho rahi hai." }
+        ],
+        words: [
+          { en: "Hot", pron: "hot", hi: "Garam", ex: "The tea is hot." },
+          { en: "Cold", pron: "kold", hi: "Thanda", ex: "I like cold water." },
+          { en: "Rain", pron: "reyn", hi: "Baarish", ex: "Take an umbrella for rain." },
+          { en: "Sunny", pron: "sa-nee", hi: "Dhoop wala", ex: "It is a sunny day." },
+          { en: "Weather", pron: "we-dher", hi: "Mausam", ex: "The weather is nice." }
+        ],
+        phrase: { en: "It is very hot today.", pron: "it iz ve-ree hot tu-dey", hi: "Aaj bahut garmi hai.", tip: "Baat-cheet shuru karne ke liye achha topic." }
+      },
+      {
+        day: 13, week: 2, title: "Rang & Kapde", subtitle: "Shirt, Shoes, Black, White & Big/Small",
+        grammarTitle: "Grammar: Adjective pehle aata hai",
+        grammarText: "English mein rang ya size naam se pehle lagta hai: 'red shirt', 'big bag'.",
+        examples: [
+          { en: "I want a black shirt.", hi: "Mujhe kaali shirt chahiye." },
+          { en: "My shoes are new.", hi: "Mere joote naye hain." }
+        ],
+        words: [
+          { en: "Shirt", pron: "shert", hi: "Kameez / Shirt", ex: "Nice white shirt!" },
+          { en: "Shoes", pron: "shooz", hi: "Joote", ex: "Put on your shoes." },
+          { en: "Black", pron: "blaek", hi: "Kaala", ex: "I have a black pen." },
+          { en: "White", pron: "wait", hi: "Safed", ex: "She wears white." },
+          { en: "New", pron: "nyoo", hi: "Naya", ex: "This is my new bag." }
+        ],
+        phrase: { en: "This shirt looks nice.", pron: "dis shert luks nais", hi: "Yeh shirt achhi lag rahi hai.", tip: "Kisi ki tareef karne ke liye." }
+      },
+      {
+        day: 14, week: 2, title: "Week 2 Review", subtitle: "Travel words: Ticket, Seat, Train & Safe",
+        grammarTitle: "Grammar: Is there ...?",
+        grammarText: "Sawal mein 'There is' ko ulta karke 'Is there ...?' bana dein.",
+        examples: [
+          { en: "Is there a seat here?", hi: "Kya yahan koi seat khali hai?" },
+          { en: "Have a safe journey.", hi: "Aapki yatra surakshit ho." }
+        ],
+        words: [
+          { en: "Ticket", pron: "ti-kit", hi: "Ticket", ex: "Here is my ticket." },
+          { en: "Seat", pron: "seet", hi: "Baithne ki jagah", ex: "Is this seat free?" },
+          { en: "Train", pron: "treyn", hi: "Railgaadi", ex: "The train is on time." },
+          { en: "Wait", pron: "weyt", hi: "Intezaar karna", ex: "Please wait five minutes." },
+          { en: "Safe", pron: "seyf", hi: "Surakshit", ex: "Drive safe." }
+        ],
+        phrase: { en: "Is this seat free?", pron: "iz dis seet free?", hi: "Kya yeh seat khali hai?", tip: "Train ya bus mein baithne se pehle poochhein." }
+      },
+
+      // WEEK 3 (Days 15–21)
+      {
+        day: 15, week: 3, title: "Simple Present (Rozana)", subtitle: "Work, Study, Wake up, Read & Sleep",
+        grammarTitle: "Grammar: I do / He does",
+        grammarText: "Roz ke kaam batate waqt I/You ke saath normal verb aur He/She ke saath -s lagayein.",
+        examples: [
+          { en: "I study English every day.", hi: "Main roz English padhta hoon." },
+          { en: "He works in an office.", hi: "Woh office mein kaam karta hai." }
+        ],
+        words: [
+          { en: "Work", pron: "werk", hi: "Kaam karna", ex: "I work hard." },
+          { en: "Study", pron: "sta-dee", hi: "Padhai karna", ex: "I study at night." },
+          { en: "Read", pron: "reed", hi: "Padhna", ex: "I read daily." },
+          { en: "Write", pron: "rait", hi: "Likhna", ex: "Write your name." },
+          { en: "Sleep", pron: "sleep", hi: "Sona", ex: "I sleep at 10 PM." }
+        ],
+        phrase: { en: "I practice English every day.", pron: "aai praek-tis ing-lish ev-ree dey", hi: "Main roz English practice karta hoon.", tip: "Apni aadat batane ke liye." }
+      },
+      {
+        day: 16, week: 3, title: "Negative Sentences", subtitle: "Do not / Does not bolna seekhein",
+        grammarTitle: "Grammar: don't / doesn't",
+        grammarText: "Mana karne ke liye I/You ke saath 'don't' aur He/She ke saath 'doesn't' lagayein.",
+        examples: [
+          { en: "I don't know.", hi: "Mujhe nahi pata." },
+          { en: "She doesn't eat meat.", hi: "Woh meat nahi khaati." }
+        ],
+        words: [
+          { en: "Know", pron: "no", hi: "Jaan-na", ex: "I know him." },
+          { en: "Forget", pron: "for-get", hi: "Bhool jaana", ex: "Don't forget!" },
+          { en: "Remember", pron: "ri-mem-ber", hi: "Yaad rakhna", ex: "I remember your name." },
+          { en: "Late", pron: "leyt", hi: "Der se", ex: "Sorry, I am late." },
+          { en: "Early", pron: "er-lee", hi: "Jaldi", ex: "I wake up early." }
+        ],
+        phrase: { en: "I don't know.", pron: "aai dont no", hi: "Mujhe nahi pata.", tip: "Jab jawab na pata ho, seedha aur natural." }
+      },
+      {
+        day: 17, week: 3, title: "Sawal Poochhna (WH)", subtitle: "What, Where, When, Why & Who",
+        grammarTitle: "Grammar: WH Words",
+        grammarText: "Kya=What, Kahan=Where, Kab=When, Kyun=Why, Kaun=Who.",
+        examples: [
+          { en: "Where do you live?", hi: "Aap kahan rehte hain?" },
+          { en: "Why are you late?", hi: "Aapko der kyun hui?" }
+        ],
+        words: [
+          { en: "What", pron: "wot", hi: "Kya", ex: "What is this?" },
+          { en: "Where", pron: "weyr", hi: "Kahan", ex: "Where are you?" },
+          { en: "When", pron: "wen", hi: "Kab", ex: "When will you come?" },
+          { en: "Why", pron: "wai", hi: "Kyun", ex: "Why are you happy?" },
+          { en: "Who", pron: "hoo", hi: "Kaun", ex: "Who is he?" }
+        ],
+        phrase: { en: "Where do you live?", pron: "weyr doo yoo liv?", hi: "Aap kahan rehte hain?", tip: "Kisi naye dost se baat badhane ke liye." }
+      },
+      {
+        day: 18, week: 3, title: "Abhi Kya Ho Raha Hai", subtitle: "Present Continuous (-ing sentences)",
+        grammarTitle: "Grammar: am/is/are + verb-ing",
+        grammarText: "Jo kaam abhi ho raha hai uske liye verb mein '-ing' lagayein.",
+        examples: [
+          { en: "I am learning English.", hi: "Main English seekh raha hoon." },
+          { en: "I am coming now.", hi: "Main abhi aa raha hoon." }
+        ],
+        words: [
+          { en: "Learn", pron: "lern", hi: "Seekhna", ex: "I am learning fast." },
+          { en: "Speak", pron: "speek", hi: "Bolna", ex: "She is speaking well." },
+          { en: "Listen", pron: "li-san", hi: "Sunna", ex: "Listen to me." },
+          { en: "Watch", pron: "woch", hi: "Dekhna (TV/video)", ex: "I am watching a video." },
+          { en: "Call", pron: "kol", hi: "Phone karna / Bulana", ex: "I am calling you." }
+        ],
+        phrase: { en: "I am learning English.", pron: "aai am ler-ning ing-lish", hi: "Main English seekh raha hoon.", tip: "Apna confidence dikhane ke liye zaroor bolein!" }
+      },
+      {
+        day: 19, week: 3, title: "Beeta Hua Kal (Past)", subtitle: "Was/Were, Went, Ate & Saw",
+        grammarTitle: "Grammar: Past Forms",
+        grammarText: "Go→Went (gaya), Eat→Ate (khaya), See→Saw (dekha), Do→Did (kiya).",
+        examples: [
+          { en: "I went to the market.", hi: "Main bazaar gaya tha." },
+          { en: "I ate rice yesterday.", hi: "Maine kal chawal khaye." }
+        ],
+        words: [
+          { en: "Went", pron: "went", hi: "Gaya (go ka past)", ex: "I went home." },
+          { en: "Ate", pron: "eyt", hi: "Khaya (eat ka past)", ex: "I ate lunch." },
+          { en: "Saw", pron: "so", hi: "Dekha (see ka past)", ex: "I saw a movie." },
+          { en: "Did", pron: "did", hi: "Kiya (do ka past)", ex: "I did my work." },
+          { en: "Finished", pron: "fi-nisht", hi: "Khatam kiya", ex: "I finished the book." }
+        ],
+        phrase: { en: "How was your day?", pron: "hau woz yor dey?", hi: "Aapka din kaisa tha?", tip: "Shaam ko dost ya parivaar se poochhne ke liye." }
+      },
+      {
+        day: 20, week: 3, title: "Aane Wala Kal (Future)", subtitle: "Will, Plan, Start, Meet & Soon",
+        grammarTitle: "Grammar: I will + verb",
+        grammarText: "Aane wale samay ki baat batane ke liye 'will' ke saath simple verb lagayein.",
+        examples: [
+          { en: "I will call you tomorrow.", hi: "Main aapko kal call karunga." },
+          { en: "We will meet soon.", hi: "Hum jaldi milenge." }
+        ],
+        words: [
+          { en: "Will", pron: "wil", hi: "Ga / Ge / Gi (future)", ex: "I will try." },
+          { en: "Soon", pron: "soon", hi: "Jaldi hi", ex: "See you soon!" },
+          { en: "Start", pron: "staart", hi: "Shuru karna", ex: "Let's start now." },
+          { en: "Meet", pron: "meet", hi: "Milna", ex: "I will meet my friend." },
+          { en: "Try", pron: "trai", hi: "Koshish karna", ex: "I will try again." }
+        ],
+        phrase: { en: "I will call you later.", pron: "aai wil kol yoo ley-ter", hi: "Main aapko baad mein call karunga.", tip: "Busy hone par bolne ka sabse achha phrase." }
+      },
+      {
+        day: 21, week: 3, title: "Can / Should", subtitle: "Sakna (ability) aur Chahiye (advice)",
+        grammarTitle: "Grammar: Can & Should",
+        grammarText: "'Can' ka matlab 'kar sakta hoon', 'Should' ka matlab 'karna chahiye'.",
+        examples: [
+          { en: "I can speak English.", hi: "Main English bol sakta hoon." },
+          { en: "You should take rest.", hi: "Aapko aaram karna chahiye." }
+        ],
+        words: [
+          { en: "Can", pron: "kaen", hi: "Sakna", ex: "Can you help me?" },
+          { en: "Should", pron: "shud", hi: "Chahiye (salah)", ex: "You should go now." },
+          { en: "Rest", pron: "rest", hi: "Aaram", ex: "Take some rest." },
+          { en: "Possible", pron: "po-si-bal", hi: "Mumkin / Sambhav", ex: "Is it possible?" },
+          { en: "Easy", pron: "ee-zee", hi: "Aasaan", ex: "English is easy!" }
+        ],
+        phrase: { en: "Can you help me?", pron: "kan yoo help mee?", hi: "Kya aap meri madad kar sakte hain?", tip: "Madad maangne ka sabse polite tareeka." }
+      },
+
+      // WEEK 4 (Days 22–30)
+      {
+        day: 22, week: 4, title: "Phone Par Baat", subtitle: "Network, Voice, Message, Busy & Hold",
+        grammarTitle: "Grammar: Can you hear me?",
+        grammarText: "Phone par aawaz ya network check karne ke liye 'Can you ...?' use karein.",
+        examples: [
+          { en: "Your voice is breaking.", hi: "Aapki aawaz kat rahi hai." },
+          { en: "Please hold on a minute.", hi: "Kripya ek minute rukiye." }
+        ],
+        words: [
+          { en: "Voice", pron: "vois", hi: "Aawaz", ex: "Your voice is clear." },
+          { en: "Message", pron: "me-sij", hi: "Sandesh", ex: "Send me a message." },
+          { en: "Busy", pron: "bi-zee", hi: "Vyast", ex: "I am busy right now." },
+          { en: "Hold", pron: "hold", hi: "Rukna (phone par)", ex: "Please hold on." },
+          { en: "Clear", pron: "kleer", hi: "Saaf", ex: "Is it clear?" }
+        ],
+        phrase: { en: "Can you hear me?", pron: "kan yoo heer mee?", hi: "Kya aapko meri aawaz aa rahi hai?", tip: "Call par voice check karne ke liye." }
+      },
+      {
+        day: 23, week: 4, title: "Doctor & Health", subtitle: "Fever, Pain, Medicine, Headache & Better",
+        grammarTitle: "Grammar: I have a ... (Mujhe ... hai)",
+        grammarText: "Bukhaar, dard ya khansi batane ke liye 'I have a ...' lagayein.",
+        examples: [
+          { en: "I have a fever.", hi: "Mujhe bukhaar hai." },
+          { en: "I am feeling better now.", hi: "Ab mujhe behtar lag raha hai." }
+        ],
+        words: [
+          { en: "Fever", pron: "fee-ver", hi: "Bukhaar", ex: "He has a fever." },
+          { en: "Pain", pron: "peyn", hi: "Dard", ex: "I have pain here." },
+          { en: "Medicine", pron: "me-di-sin", hi: "Dawai", ex: "Take your medicine." },
+          { en: "Headache", pron: "hed-eyk", hi: "Sar dard", ex: "I have a headache." },
+          { en: "Better", pron: "be-ter", hi: "Behtar / Achha", ex: "Get well soon, feel better!" }
+        ],
+        phrase: { en: "I don't feel well.", pron: "aai dont feel wel", hi: "Meri tabiyat theek nahi hai.", tip: "Doctor ya office mein batane ke liye." }
+      },
+      {
+        day: 24, week: 4, title: "Office & Kaam", subtitle: "Meeting, Task, Email, Boss & Deadline",
+        grammarTitle: "Grammar: I need to ... (Mujhe ... karna hai)",
+        grammarText: "Zaroori kaam batane ke liye 'I need to + verb' use karein.",
+        examples: [
+          { en: "I need to finish this work.", hi: "Mujhe yeh kaam khatam karna hai." },
+          { en: "I will send the email.", hi: "Main email bhej dunga." }
+        ],
+        words: [
+          { en: "Meeting", pron: "mee-ting", hi: "Baithak", ex: "I have a meeting." },
+          { en: "Task", pron: "taask", hi: "Kaam", ex: "Finish this task." },
+          { en: "Email", pron: "ee-meyl", hi: "Email", ex: "Check your email." },
+          { en: "Send", pron: "send", hi: "Bhejna", ex: "Send it to me." },
+          { en: "Important", pron: "im-por-tant", hi: "Zaroori / Mahatvapurna", ex: "This is very important." }
+        ],
+        phrase: { en: "I am working on it.", pron: "aai am wer-king on it", hi: "Main is par kaam kar raha hoon.", tip: "Boss ya team ko update dene ke liye." }
+      },
+      {
+        day: 25, week: 4, title: "Bank & Forms", subtitle: "Account, Form, Sign, Card & Password",
+        grammarTitle: "Grammar: Where should I ...?",
+        grammarText: "Niyam ya jagah poochhne ke liye 'Where should I sign/go?' bolein.",
+        examples: [
+          { en: "Where should I sign?", hi: "Mujhe kahan sign karna chahiye?" },
+          { en: "Please check my account.", hi: "Kripya mera account check kijiye." }
+        ],
+        words: [
+          { en: "Account", pron: "a-kaunt", hi: "Khaata", ex: "Open a new account." },
+          { en: "Form", pron: "form", hi: "Form", ex: "Fill this form." },
+          { en: "Sign", pron: "sain", hi: "Hastakshar", ex: "Please sign here." },
+          { en: "Card", pron: "kaard", hi: "Card", ex: "Use my card." },
+          { en: "Receipt", pron: "ri-seet", hi: "Raseed", ex: "Keep the receipt." }
+        ],
+        phrase: { en: "Where should I sign?", pron: "weyr shud aai sain?", hi: "Mujhe kahan sign karna hai?", tip: "Bank, courier ya office mein bahut kaam aata hai." }
+      },
+      {
+        day: 26, week: 4, title: "Feelings & Mood", subtitle: "Happy, Sad, Tired, Excited & Proud",
+        grammarTitle: "Grammar: I feel + Feeling",
+        grammarText: "Apna mood batane ke liye 'I feel ...' ya 'I am feeling ...' kahein.",
+        examples: [
+          { en: "I feel very proud today.", hi: "Mujhe aaj bahut garv mehsoos ho raha hai." },
+          { en: "I am a little tired.", hi: "Main thoda thaka hua hoon." }
+        ],
+        words: [
+          { en: "Happy", pron: "hae-pee", hi: "Khush", ex: "I am very happy." },
+          { en: "Sad", pron: "saed", hi: "Udaas", ex: "Don't be sad." },
+          { en: "Tired", pron: "tai-erd", hi: "Thaka hua", ex: "I am tired today." },
+          { en: "Excited", pron: "ik-sai-tid", hi: "Utsahit", ex: "I am excited to learn." },
+          { en: "Proud", pron: "praud", hi: "Garv mehsoos karna", ex: "I am proud of you." }
+        ],
+        phrase: { en: "I am proud of myself.", pron: "aai am praud ov mai-self", hi: "Mujhe khud par garv hai.", tip: "Apne andar confidence badhane ke liye." }
+      },
+      {
+        day: 27, week: 4, title: "Plans Banana", subtitle: "Weekend, Plan, Free, Invite & Together",
+        grammarTitle: "Grammar: Are you free ...?",
+        grammarText: "Kisi ke saath milne ka plan banane ke liye 'Are you free ...?' poochhein.",
+        examples: [
+          { en: "Are you free tomorrow?", hi: "Kya aap kal free hain?" },
+          { en: "Let's meet together.", hi: "Chaliye saath milte hain." }
+        ],
+        words: [
+          { en: "Plan", pron: "plaen", hi: "Yojana / Plan", ex: "What is the plan?" },
+          { en: "Weekend", pron: "week-end", hi: "Shanivaar-Ravivaar", ex: "Enjoy your weekend!" },
+          { en: "Free", pron: "free", hi: "Khali / Free", ex: "I am free at 5." },
+          { en: "Together", pron: "tu-ge-dher", hi: "Saath mein", ex: "We learn together." },
+          { en: "Invite", pron: "in-vait", hi: "Aamantrit karna", ex: "I want to invite you." }
+        ],
+        phrase: { en: "Are you free this evening?", pron: "aar yoo free dis eev-ning?", hi: "Kya aap aaj shaam free hain?", tip: "Doston ke saath plan banane ke liye." }
+      },
+      {
+        day: 28, week: 4, title: "Apni Rai Batana", subtitle: "Think, Agree, Good, Idea & Because",
+        grammarTitle: "Grammar: I think ... (Mujhe lagta hai)",
+        grammarText: "Apni baat shuru karne ke liye 'I think' aur wajah dene ke liye 'because' lagayein.",
+        examples: [
+          { en: "I think this is a good idea.", hi: "Mujhe lagta hai yeh achha idea hai." },
+          { en: "I agree with you.", hi: "Main aapse sehmat hoon." }
+        ],
+        words: [
+          { en: "Think", pron: "think", hi: "Sochna / Lagna", ex: "I think you are right." },
+          { en: "Agree", pron: "a-gree", hi: "Sehmat hona", ex: "I agree with you." },
+          { en: "Idea", pron: "ai-dee-a", hi: "Vichar / Idea", ex: "That is a great idea!" },
+          { en: "Because", pron: "bi-koz", hi: "Kyunki", ex: "I learn because I love it." },
+          { en: "True", pron: "troo", hi: "Sach", ex: "That is true." }
+        ],
+        phrase: { en: "I think that's a great idea.", pron: "aai think daets a greyt ai-dee-a", hi: "Mujhe lagta hai yeh bahut achha idea hai.", tip: "Discussion mein smart tareeke se bolne ke liye." }
+      },
+      {
+        day: 29, week: 4, title: "Kahani & Anubhav", subtitle: "First, Then, After, Finally & Experience",
+        grammarTitle: "Grammar: Linking Words",
+        grammarText: "Apni kahani jodne ke liye: First (pehle), Then (phir), After that (uske baad), Finally (aakhir mein).",
+        examples: [
+          { en: "First I wake up, then I drink tea.", hi: "Pehle main uthta hoon, phir chai peeta hoon." },
+          { en: "Finally, I did it!", hi: "Aakhirkaar maine kar dikhaya!" }
+        ],
+        words: [
+          { en: "First", pron: "ferst", hi: "Pehle", ex: "First, listen carefully." },
+          { en: "Then", pron: "dhen", hi: "Phir / Uske baad", ex: "Then try speaking." },
+          { en: "After", pron: "aaf-ter", hi: "Ke baad", ex: "Call me after lunch." },
+          { en: "Finally", pron: "fai-na-lee", hi: "Aakhirkaar", ex: "Finally, it is done." },
+          { en: "Experience", pron: "ik-spee-ri-ens", hi: "Anubhav", ex: "It was a good experience." }
+        ],
+        phrase: { en: "What happened next?", pron: "wot hae-pend nekst?", hi: "Uske baad kya hua?", tip: "Kisi ki kahani sunte waqt interest dikhane ke liye." }
+      },
+      {
+        day: 30, week: 4, title: "Day 30: Confidence!", subtitle: "Practice, Goal, Success, Dream & Continue",
+        grammarTitle: "Aage Kaise Badhein",
+        grammarText: "Roz sirf 10 minute bolkar practice karein — galtiyon se darein nahi, woh seekhne ka hissa hain!",
+        examples: [
+          { en: "I completed a 30-day course!", hi: "Maine 30 din ka course poora kar liya!" },
+          { en: "I will keep practicing every day.", hi: "Main roz practice jaari rakhunga." }
+        ],
+        words: [
+          { en: "Practice", pron: "praek-tis", hi: "Abhyas", ex: "Practice makes you better." },
+          { en: "Goal", pron: "gol", hi: "Lakshya", ex: "My goal is fluent English." },
+          { en: "Success", pron: "sak-ses", hi: "Safalta", ex: "Hard work brings success." },
+          { en: "Confidence", pron: "kon-fi-dens", hi: "Aatmavishwas", ex: "Speak with confidence." },
+          { en: "Continue", pron: "kon-ti-nyoo", hi: "Jaari rakhna", ex: "Continue learning daily." }
+        ],
+        phrase: { en: "I am confident in English!", pron: "aai am kon-fi-dent in ing-lish", hi: "Mujhe English mein confidence hai!", tip: "Apne 30 din ke safar par garv se kahein!" }
+      }
+    ];
+
+    // Flatten words and phrases with unique IDs
+    const WORDS = [];
+    const PHRASES = [];
+    COURSE.forEach(c => {
+      c.words.forEach((w, idx) => {
+        WORDS.push({ id: `d${c.day}w${idx + 1}`, day: c.day, week: c.week, ...w });
+      });
+      PHRASES.push({ id: `d${c.day}p`, day: c.day, week: c.week, ...c.phrase });
+    });
+
+    const QUIZ_POOL = [
+      // Week 1
+      { week: 1, prompt: "Kisi ka dhyan kheench kar kuch poochhna ho toh kya bolenge?", hint: "Day 1 — galti hone par nahi, bulane ke liye", options: ["Sorry", "Excuse me", "Good night", "Welcome"], answer: 1, explain: "Dhyan kheenchne ke liye 'Excuse me' bolte hain." },
+      { week: 1, prompt: "Khaali jagah bharein: I ___ fine.", hint: "Day 1 — am / is / are", options: ["is", "are", "am", "my"], answer: 2, explain: "'I' ke saath hamesha 'am' lagta hai: I am fine." },
+      { week: 1, prompt: "'Mera naam Sunny hai' English mein kaise bolein?", hint: "Day 2 — My / Your", options: ["Your name is Sunny.", "I name is Sunny.", "My name is Sunny.", "He name is Sunny."], answer: 2, explain: "'Mera' ke liye 'My' lagta hai: My name is Sunny." },
+      { week: 1, prompt: "'Mujhe paani chahiye, kripya' ka sahi English kya hai?", hint: "Day 3 — polite request", options: ["I go water.", "I want water, please.", "You are water.", "My water is fine."], answer: 1, explain: "Kuch maangne ke liye 'I want ..., please.' bolte hain." },
+      { week: 1, prompt: "Dukaan par 'Yeh kitne ka hai?' kaise poochhein?", hint: "Day 4 — price poochhna", options: ["How much is this?", "Where is this?", "Who is this?", "What time is it?"], answer: 0, explain: "Daam poochhne ke liye 'How much is this?' bolte hain." },
+      { week: 1, prompt: "Kisi ke tez bolne par kya kahenge?", hint: "Day 7 — polite request", options: ["Go fast!", "Could you speak slowly?", "I am hungry.", "Good night!"], answer: 1, explain: "Dheere bolne ko kehne ke liye 'Could you speak slowly?' best hai." },
+
+      // Week 2
+      { week: 2, prompt: "'Mujhe bhookh lagi hai' English mein kaise kahein?", hint: "Day 8 — food & hunger", options: ["I am happy.", "I am hungry.", "I am late.", "I am cold."], answer: 1, explain: "Bhookh lagne par 'I am hungry.' bolte hain." },
+      { week: 2, prompt: "'Kya aapke paas chhute paise hain?' kaise poochhein?", hint: "Day 9 — shopping", options: ["Do you have change?", "Do you have water?", "Where is the bag?", "Is it hot?"], answer: 0, explain: "Chhute paise ke liye 'Do you have change?' bolte hain." },
+      { week: 2, prompt: "'Bus stop kahan hai?' ka sahi English?", hint: "Day 10 — directions", options: ["Who is the bus stop?", "What is the bus stop?", "Where is the bus stop?", "When is the bus stop?"], answer: 2, explain: "Jagah poochhne ke liye 'Where is ...?' use hota hai." },
+      { week: 2, prompt: "'Kripya darwaza band kijiye' kya hoga?", hint: "Day 11 — home", options: ["Please open the window.", "Please close the door.", "Please go home.", "Please eat food."], answer: 1, explain: "Band karne ke liye 'close' lagta hai: Please close the door." },
+      { week: 2, prompt: "'Aaj bahut garmi hai' English mein?", hint: "Day 12 — weather", options: ["It is very cold today.", "It is very hot today.", "I am hot today.", "It is raining."], answer: 1, explain: "Mausam ke liye 'It is very hot today.' bolte hain." },
+      { week: 2, prompt: "Train mein 'Kya yeh seat khali hai?' kaise poochhein?", hint: "Day 14 — travel", options: ["Is this seat free?", "Is this shop open?", "Is this cheap?", "Are you tired?"], answer: 0, explain: "Seat poochhne ke liye 'Is this seat free?' bolte hain." },
+
+      // Week 3
+      { week: 3, prompt: "'Mujhe nahi pata' ka sahi English?", hint: "Day 16 — negative sentence", options: ["I not know.", "I don't know.", "I doesn't know.", "I am no know."], answer: 1, explain: "'I' ke saath mana karne par 'don't' lagta hai: I don't know." },
+      { week: 3, prompt: "'Aap kahan rehte hain?' kaise poochhein?", hint: "Day 17 — WH words", options: ["When do you live?", "Why do you live?", "Where do you live?", "Who do you live?"], answer: 2, explain: "'Kahan' ke liye 'Where' aata hai." },
+      { week: 3, prompt: "'Main English seekh raha hoon' kya hoga?", hint: "Day 18 — -ing sentence", options: ["I learn English now.", "I am learning English.", "I learned English.", "I will learn English."], answer: 1, explain: "Abhi chal rahe kaam ke liye 'am + verb-ing' lagta hai." },
+      { week: 3, prompt: "'Go' ka past form (gaya) kya hota hai?", hint: "Day 19 — past tense", options: ["Goed", "Gone", "Went", "Ate"], answer: 2, explain: "Go ka past 'Went' hota hai: I went home." },
+      { week: 3, prompt: "'Main aapko baad mein call karunga'?", hint: "Day 20 — future (will)", options: ["I call you later.", "I am calling later.", "I will call you later.", "I called you later."], answer: 2, explain: "Future ke liye 'will' lagta hai: I will call you later." },
+      { week: 3, prompt: "'Aapko aaram karna chahiye' (salah)?", hint: "Day 21 — can vs should", options: ["You can rest.", "You should take rest.", "You are rest.", "You will rest."], answer: 1, explain: "Salah dene ke liye 'should' use hota hai." },
+
+      // Week 4
+      { week: 4, prompt: "Call par 'Kya aapko meri aawaz aa rahi hai?'", hint: "Day 22 — phone call", options: ["Can you see me?", "Can you hear me?", "Do you call me?", "Where are you?"], answer: 1, explain: "Aawaz sunne ke liye 'hear' lagta hai: Can you hear me?" },
+      { week: 4, prompt: "'Meri tabiyat theek nahi hai' English mein?", hint: "Day 23 — health", options: ["I am very hungry.", "I don't feel well.", "I am very proud.", "I am busy."], answer: 1, explain: "Doctor ya office mein 'I don't feel well.' sabse natural hai." },
+      { week: 4, prompt: "'Main is par kaam kar raha hoon'?", hint: "Day 24 — office", options: ["I am working on it.", "I finished it.", "I will sign it.", "I forgot it."], answer: 0, explain: "Office update ke liye 'I am working on it.' bolte hain." },
+      { week: 4, prompt: "Bank mein 'Mujhe kahan sign karna hai?'", hint: "Day 25 — forms", options: ["Where should I sign?", "How much is sign?", "When is my card?", "Who is the form?"], answer: 0, explain: "Jagah poochhne ke liye 'Where should I sign?' bolte hain." },
+      { week: 4, prompt: "'Mujhe lagta hai yeh achha idea hai'?", hint: "Day 28 — opinions", options: ["I think that's a great idea.", "I agree you.", "What happened next?", "Are you free?"], answer: 0, explain: "Apni rai ke liye 'I think ...' se shuru karein." },
+      { week: 4, prompt: "'Mujhe English mein confidence hai!'?", hint: "Day 30 — graduation", options: ["I am tired in English.", "I am confident in English!", "I don't know English.", "Please hold on."], answer: 1, explain: "Shabash Sunny! 'I am confident in English!'" }
+    ];
+
+    // Safe localStorage wrapper
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("sunny_english_app_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            learned: Array.isArray(parsed.learned) ? parsed.learned : [],
+            bestScore: typeof parsed.bestScore === "number" ? parsed.bestScore : 0
+          };
+        }
+      } catch (e) {}
+      return { learned: [], bestScore: 0 };
+    }
+    function saveState() {
+      try {
+        localStorage.setItem("sunny_english_app_v1", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let activeTab = "lessons";
+    let weekFilter = "1";
+    let phraseWeekFilter = "all";
+    let dayFilter = "all";
+    let onlyUnlearned = false;
+    let quizScope = "all";
+    let activeQuizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Is browser mein audio support nahi hai.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-IN";
+        utter.rate = 0.88;
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => v.lang === "en-IN") || voices.find(v => v.lang.startsWith("en"));
+        if (enVoice) utter.voice = enVoice;
+        window.speechSynthesis.speak(utter);
+        showToast("🔊 Bol raha hai: " + text);
+      } catch (e) {
+        showToast("Audio play nahi ho paya.");
+      }
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("Copy ho gaya: " + text),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copy ho gaya: " + text);
+      } catch (e) {
+        showToast("Copy nahi ho paya.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getCompletedDaysCount() {
+      return COURSE.filter(c => {
+        const dayWords = WORDS.filter(w => w.day === c.day);
+        return dayWords.every(w => state.learned.includes(w.id));
+      }).length;
+    }
+
+    function updateProgressUI() {
+      const total = WORDS.length;
+      const done = state.learned.filter(id => WORDS.some(w => w.id === id)).length;
+      const daysDone = getCompletedDaysCount();
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("completedDaysCount").textContent = `${daysDone}/30`;
+      document.getElementById("learnedCount").textContent = `${done}/${total}`;
+      document.getElementById("bestScore").textContent = `${state.bestScore}%`;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ["lessons", "words", "quiz", "phrases"].forEach(t => {
+        const view = document.getElementById("view-" + t);
+        if (t === tab) view.classList.remove("hidden");
+        else view.classList.add("hidden");
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isCurrent = btn.getAttribute("data-tab") === tab;
+        if (btn.closest("header")) {
+          btn.className = isCurrent
+            ? "tab-btn px-3 py-1.5 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm"
+            : "tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900";
+        } else {
+          btn.className = isCurrent
+            ? "tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50"
+            : "tab-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-xs font-medium text-slate-500";
+        }
+      });
+    }
+
+    function badgeColorForWeek(w) {
+      if (w === 1) return "bg-indigo-100 text-indigo-700";
+      if (w === 2) return "bg-emerald-100 text-emerald-700";
+      if (w === 3) return "bg-amber-100 text-amber-800";
+      return "bg-purple-100 text-purple-700";
+    }
+
+    function updateWeekButtons() {
+      document.querySelectorAll(".week-btn").forEach(btn => {
+        const val = btn.getAttribute("data-week-filter");
+        btn.className = val === weekFilter
+          ? "week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+          : "week-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+      });
+    }
+
+    function renderLessons() {
+      const descEl = document.getElementById("weekDesc");
+      descEl.textContent = weekFilter === "all"
+        ? "Poora 30-Day Spoken English Course (4 Weeks, 150 shabd, 30 phrases)."
+        : WEEK_INFO[weekFilter];
+
+      const list = weekFilter === "all" ? COURSE : COURSE.filter(c => String(c.week) === weekFilter);
+      const container = document.getElementById("lessonList");
+
+      container.innerHTML = list.map(l => {
+        const dayWords = WORDS.filter(w => w.day === l.day);
+        const dayLearned = dayWords.filter(w => state.learned.includes(w.id)).length;
+        const isDayDone = dayLearned === dayWords.length;
+
+        const examplesHtml = l.examples.map(ex => `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2">
+            <div>
+              <div class="text-sm font-semibold text-slate-900">${ex.en}</div>
+              <div class="text-xs text-slate-500">${ex.hi}</div>
+            </div>
+            <button data-speak="${ex.en.replace(/"/g, '&quot;')}" class="shrink-0 w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 flex items-center justify-center text-sm" title="Listen">
+              🔊
+            </button>
+          </div>
+        `).join("");
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border ${isDayDone ? 'border-emerald-300' : 'border-slate-200/80'} space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeColorForWeek(l.week)}">
+                    Week ${l.week} · Day ${l.day}
+                  </span>
+                  <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${isDayDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                    ${isDayDone ? '✓ Complete' : `${dayLearned}/${dayWords.length} words`}
+                  </span>
+                </div>
+                <h4 class="text-base font-bold text-slate-900">${l.title}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">${l.subtitle}</p>
+              </div>
+              <button data-open-day="${l.day}" class="card-hover shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">
+                Words &rarr;
+              </button>
+            </div>
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+              <div class="text-xs font-bold text-slate-700">${l.grammarTitle}</div>
+              <p class="text-xs text-slate-600">${l.grammarText}</p>
+              <div class="grid sm:grid-cols-2 gap-2 pt-1">${examplesHtml}</div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-open-day]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          dayFilter = btn.getAttribute("data-open-day");
+          document.getElementById("daySelect").value = dayFilter;
+          renderWords();
+          switchTab("words");
+        });
+      });
+      container.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => speakText(btn.getAttribute("data-speak")));
+      });
+    }
+
+    function populateDayDropdown() {
+      const sel = document.getElementById("daySelect");
+      const opts = ['<option value="all">All 30 Days (150 Words)</option>'];
+      COURSE.forEach(c => {
+        opts.push(`<option value="${c.day}">Day ${c.day}: ${c.title}</option>`);
+      });
+      sel.innerHTML = opts.join("");
+    }
+
+    function renderWords() {
+      let list = dayFilter === "all" ? WORDS : WORDS.filter(w => String(w.day) === dayFilter);
+      if (onlyUnlearned) list = list.filter(w => !state.learned.includes(w.id));
+
+      const statsEl = document.getElementById("wordStats");
+      statsEl.textContent = `${list.length} shabd dikh rahe hain`;
+
+      const grid = document.getElementById("wordGrid");
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl p-6 text-center border border-slate-200">
+            <p class="text-sm font-semibold text-emerald-700">🎉 Zabardast! Is filter ke sabhi shabd aap seekh chuke hain.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(w => {
+        const isDone = state.learned.includes(w.id);
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isDone ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200/80'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeColorForWeek(w.week)}">Day ${w.day}</span>
+                  <h4 class="text-lg font-bold text-slate-900 mt-1.5">${w.en}</h4>
+                  <p class="text-xs text-slate-500 italic">(${w.pron})</p>
+                </div>
+                <button data-speak="${w.en.replace(/"/g, '&quot;')}" class="card-hover w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-100 flex items-center justify-center text-base shrink-0" title="Listen">
+                  🔊
+                </button>
+              </div>
+              <p class="text-sm font-medium text-slate-800 mt-2">Matlab: <span class="text-indigo-700">${w.hi}</span></p>
+              <p class="text-xs text-slate-500 mt-1.5 bg-slate-50 rounded-lg px-2.5 py-1.5">"${w.ex}"</p>
+            </div>
+            <button data-toggle-word="${w.id}" class="card-hover w-full py-2 rounded-xl text-xs font-semibold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              ${isDone ? "✓ Seekh Liya" : "Mark as Learned"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => speakText(btn.getAttribute("data-speak")));
+      });
+      grid.querySelectorAll("[data-toggle-word]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-word");
+          if (state.learned.includes(id)) {
+            state.learned = state.learned.filter(x => x !== id);
+          } else {
+            state.learned.push(id);
+            showToast("Badhiya! Word learned ✓");
+          }
+          saveState();
+          updateProgressUI();
+          renderWords();
+          renderLessons();
+        });
+      });
+    }
+
+    function updatePhraseWeekButtons() {
+      document.querySelectorAll(".pweek-btn").forEach(btn => {
+        const val = btn.getAttribute("data-pweek-filter");
+        btn.className = val === phraseWeekFilter
+          ? "pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+          : "pweek-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+      });
+    }
+
+    function renderPhrases() {
+      const listData = phraseWeekFilter === "all" ? PHRASES : PHRASES.filter(p => String(p.week) === phraseWeekFilter);
+      const list = document.getElementById("phraseList");
+      list.innerHTML = listData.map(p => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeColorForWeek(p.week)}">Day ${p.day}</span>
+            <h4 class="text-base font-bold text-slate-900 mt-1.5">${p.en}</h4>
+            <p class="text-xs text-indigo-600 italic">(${p.pron})</p>
+            <p class="text-sm text-slate-700 mt-1">${p.hi}</p>
+            <p class="text-xs text-slate-500 mt-1">💡 ${p.tip}</p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0">
+            <button data-speak="${p.en.replace(/"/g, '&quot;')}" class="card-hover w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 flex items-center justify-center text-base" title="Listen">
+              🔊
+            </button>
+            <button data-copy="${p.en.replace(/"/g, '&quot;')}" class="card-hover w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm" title="Copy">
+              📋
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => speakText(btn.getAttribute("data-speak")));
+      });
+      list.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy")));
+      });
+    }
+
+    function updateQuizScopeButtons() {
+      document.querySelectorAll(".qscope-btn").forEach(btn => {
+        const val = btn.getAttribute("data-quiz-scope");
+        btn.className = val === quizScope
+          ? "qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white"
+          : "qscope-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+      });
+    }
+
+    function startQuiz() {
+      const pool = quizScope === "all"
+        ? QUIZ_POOL
+        : QUIZ_POOL.filter(q => String(q.week) === quizScope);
+      activeQuizQuestions = quizScope === "all" ? pool.slice(0, 10) : pool;
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const body = document.getElementById("quizBody");
+      const complete = document.getElementById("quizComplete");
+      const total = activeQuizQuestions.length;
+
+      if (quizIndex >= total) {
+        body.classList.add("hidden");
+        complete.classList.remove("hidden");
+        const pct = total > 0 ? Math.round((quizScore / total) * 100) : 0;
+        if (pct > state.bestScore) {
+          state.bestScore = pct;
+          saveState();
+          updateProgressUI();
+        }
+        document.getElementById("quizFinalTitle").textContent =
+          pct >= 80 ? "Zabardast, Sunny!" : pct >= 50 ? "Achhi koshish!" : "Practice jaari rakhein!";
+        document.getElementById("quizMedal").textContent = pct >= 80 ? "🏆" : pct >= 50 ? "👏" : "💪";
+        document.getElementById("quizFinalMsg").textContent =
+          `Aapne ${total} mein se ${quizScore} sawal sahi kiye (${pct}%).`;
+        document.getElementById("quizCounter").textContent = "Complete!";
+        return;
+      }
+
+      body.classList.remove("hidden");
+      complete.classList.add("hidden");
+      quizAnswered = false;
+
+      const q = activeQuizQuestions[quizIndex];
+      document.getElementById("quizCounter").textContent = `Sawal ${quizIndex + 1} / ${total}`;
+      document.getElementById("quizScoreBadge").textContent = `Score: ${quizScore}`;
+      document.getElementById("quizPrompt").textContent = q.prompt;
+      document.getElementById("quizHint").textContent = q.hint;
+
+      const feedback = document.getElementById("quizFeedback");
+      feedback.classList.add("hidden");
+      const nextBtn = document.getElementById("nextQuestionBtn");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = quizIndex === total - 1 ? "Result Dekhein →" : "Agla Sawal →";
+
+      const opts = document.getElementById("quizOptions");
+      opts.innerHTML = q.options.map((opt, idx) => `
+        <button data-opt="${idx}" class="card-hover text-left w-full px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-sm font-medium text-slate-800 transition-colors">
+          ${opt}
+        </button>
+      `).join("");
+
+      opts.querySelectorAll("[data-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const chosen = Number(btn.getAttribute("data-opt"));
+          const isRight = chosen === q.answer;
+          if (isRight) quizScore += 1;
+
+          opts.querySelectorAll("[data-opt]").forEach(b => {
+            const i = Number(b.getAttribute("data-opt"));
+            b.disabled = true;
+            if (i === q.answer) {
+              b.className = "text-left w-full px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-semibold text-emerald-900";
+            } else if (i === chosen && !isRight) {
+              b.className = "text-left w-full px-4 py-3 rounded-xl border-2 border-rose-400 bg-rose-50 text-sm font-semibold text-rose-900";
+            } else {
+              b.className = "text-left w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-400";
+            }
+          });
+
+          feedback.classList.remove("hidden");
+          feedback.className = isRight
+            ? "mt-4 p-3.5 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"
+            : "mt-4 p-3.5 rounded-xl text-sm bg-amber-50 border border-amber-200 text-amber-900";
+          feedback.innerHTML = isRight
+            ? `<strong>Sahi jawab! ✓</strong> ${q.explain}`
+            : `<strong>Koi baat nahi!</strong> ${q.explain}`;
+
+          document.getElementById("quizScoreBadge").textContent = `Score: ${quizScore}`;
+          nextBtn.classList.remove("hidden");
+        });
+      });
+    }
+
+    function init() {
+      populateDayDropdown();
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+      document.querySelectorAll(".week-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          weekFilter = btn.getAttribute("data-week-filter");
+          updateWeekButtons();
+          renderLessons();
+        });
+      });
+      document.querySelectorAll(".pweek-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          phraseWeekFilter = btn.getAttribute("data-pweek-filter");
+          updatePhraseWeekButtons();
+          renderPhrases();
+        });
+      });
+      document.querySelectorAll(".qscope-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          quizScope = btn.getAttribute("data-quiz-scope");
+          updateQuizScopeButtons();
+          startQuiz();
+        });
+      });
+
+      document.getElementById("daySelect").addEventListener("change", e => {
+        dayFilter = e.target.value;
+        renderWords();
+      });
+      document.getElementById("toggleUnlearnedBtn").addEventListener("click", e => {
+        onlyUnlearned = !onlyUnlearned;
+        e.target.className = onlyUnlearned
+          ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-white"
+          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+        renderWords();
+      });
+
+      document.getElementById("nextQuestionBtn").addEventListener("click", () => {
+        quizIndex += 1;
+        renderQuizQuestion();
+      });
+      document.getElementById("restartQuizBtn").addEventListener("click", startQuiz);
+      document.getElementById("backToLessonsBtn").addEventListener("click", () => switchTab("lessons"));
+
+      updateProgressUI();
+      updateWeekButtons();
+      updatePhraseWeekButtons();
+      updateQuizScopeButtons();
+      renderLessons();
+      renderWords();
+      renderPhrases();
+      startQuiz();
+      switchTab("lessons");
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
